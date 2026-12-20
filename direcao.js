@@ -10,21 +10,34 @@ const lastProject=gallery.length-1;
 const intro=$('.intro'),explain=$('.explain'),gift=$('.gift'),product=$('.product'),rotate=$('.rotate'),desk=$('.desk'),head=$('header'),lab=$('.labcopy'),opening=$('.opening');
 let navIndex=-1,lastAngle=.31,active=-1,idx=0,yaw=0,tilt=0,pointer=0,drag=null,start=null,req=0,metrics;
 const still=$('.product img'),model=$('#model'),covers=$('#covers'),stage=$('.gallery'),aurora=$('.aurora'),nav=all('header nav a'),display=$('.diagram');
+const rail=$('.rail'),dots=$('.projectDots');
+const swipeLayout=matchMedia('(any-pointer:coarse),(max-width:760px),(max-aspect-ratio:6/5)');
+function setupGallery(){
+ stage.classList.toggle('horizontal',swipeLayout.matches);
+ $('#galeria').classList.toggle('swipe',swipeLayout.matches);
+ active=-1;
+ for(const card of cards)card.removeAttribute('style');
+}
 for(const [id,name] of gallery){
  const cover=document.createElement('button');cover.className='site';cover.type='button';
  cover.setAttribute('aria-label','Reproduzir projeto '+name);
  cover.setAttribute('aria-haspopup','dialog');
  cover.innerHTML='<img draggable="false" decoding="async" alt="" data-src="'+asset('s'+id+'m.webp?v=4')+'" width="390" height="844"><span class="play" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M6 4.8Q6 2.9 7.8 3.9L20 11Q21.65 12 20 13L7.8 20.1Q6 21.1 6 19.2Z" fill="currentColor"/></svg></span>';
- covers.append(cover);
+ const pos=rail.children.length;
+ const dot=document.createElement('button');
+ dot.type='button';dot.setAttribute('aria-label','Mostrar '+name);
+ dot.onclick=()=>go(pos);
+ dots.append(dot);rail.append(cover);
 }
 const cards=all('.site'),projectNav=$('.portfolioNav');
 const glove=gift.querySelector('img'),grid=$('.grid'),type=$('.type'),texture=$('.texture'),scale=$('.scale'),title=$('.testTitle'),material=$('.material');
+setupGallery();selectCard(0);
 const galleryStart=.045,gallerySpan=.92;
 let ride=null,loading=false,precisionUntil=0,aim=0;
 let fallback=false;
 function useStill(){
  fallback=true;
- if(!still.hasAttribute('src')){still.dataset.side='false';still.src=asset('pequena.webp?v=3')}
+ if(!still.hasAttribute('src')){still.dataset.side='false';still.src=asset('pequena.webp?v=6')}
  schedule()
 }
 addEventListener('modelunavailable',useStill);
@@ -107,18 +120,19 @@ function render(parent,x,y,z,zoom,light=0,offset=0){
  product.style.transform='translate3d(-50%,calc(-50% + '+offset+'px),0) scale('+zoom+')';
  if(ready)window.drawFolder(x,y,z,1,light);
  else if(fallback){let back=Math.cos(y+.082)<0;
- if(still.dataset.side!==String(back)){still.src=asset(back?'verso.webp?v=3':'pequena.webp?v=3');still.alt=back?'Verso da pasta de acrílico':'Pasta DS.MD em acrílico laranja';still.dataset.side=String(back)}}
+ if(still.dataset.side!==String(back)){still.src=asset(back?'verso.webp?v=6':'pequena.webp?v=6');still.alt=back?'Verso da pasta de acrílico':'Pasta DS.MD em acrílico laranja com gorro de Natal';still.dataset.side=String(back)}}
 }
 function frame(time){
  req=0;if(!metrics)return;
- const dt=clock&&time-clock<100?limit(time-clock,1,34):1000/60;
+ const elapsed=clock?time-clock:1000/60;
+ const dt=elapsed<100?limit(elapsed,1,34):1000/60;
  clock=time;
  const driven=!!ride;
  if(driven)advance(dt);
  const actual=window.scrollY,h=metrics.height;
  // O toque permanece nativo. Só os efeitos internos acompanham o gesto
  // com um filtro curto, sem atrasar a posição das seções fixas.
- if(driven||reduce.matches||!Number.isFinite(sceneY)||Math.abs(actual-lastY)>h*.28){
+ if(driven||reduce.matches||elapsed>65||!Number.isFinite(sceneY)||Math.abs(actual-lastY)>h*.28){
   sceneY=ride?.pos??actual;
  }else{
   sceneY+=(actual-sceneY)*(1-Math.exp(-dt/34));
@@ -176,6 +190,7 @@ function frame(time){
  projectNav.style.transform=covers.style.transform;
  if(stage.inert!==(enter<.58))stage.inert=enter<.58;
  stage.style.pointerEvents=stage.inert?'none':'';
+ if(swipeLayout.matches){selectCard(idx)}else{
  let v=pct('galeria'),raw=limit((v-galleryStart)/gallerySpan)*lastProject;
  let g=reduced?idx:raw*.4+(Math.floor(raw)+smooth(raw%1))*.6;
  let open=ramp(enter,.47,1),exit=reduced?0:ramp(v,.965,1);
@@ -187,17 +202,22 @@ function frame(time){
  el.style.opacity=(1-.4*away)*(1-ramp(dist,1,1.92))*(i===0?1:ramp(enter,.69,1));
  el.style.zIndex=String(8-Math.round(dist*2));
  });
- idx=Math.round(g);
- if(idx!==active)cards.forEach((card,i)=>{card.tabIndex=idx===i?0:-1});
- if(idx!==active){active=idx;$('#prev').disabled=idx===0;$('#next').disabled=idx===lastProject;}
+ selectCard(Math.round(g));
+ }
  }
 
  if(!inStart&&actual>metrics.metodo[0]-h*1.12&&actual<metrics.metodo[0]+metrics.metodo[1]+h){
- const t=reduced?0:pct('metodo'),word=ramp(t,.69,.97);
+ const t=reduced?0:pct('metodo');
+ const handheld=swipeLayout.matches;
+ const position=limit((actual-metrics.metodo[0])/Math.max(1,metrics.metodo[1]));
+ const showWord=handheld&&!reduced&&(position>.74||(position>.65&&lab.parentElement.classList.contains('word')));
+ lab.parentElement.classList.toggle('word',showWord);
+ const word=handheld?Number(showWord):ramp(t,.69,.97);
  grid.style.opacity=.5*(1-word);
  display.style.opacity=1-word;
- if(word<1)render(display,.08+.22*t,.31+Math.PI*2*ramp(t,0,.83),.08,1-.21*word);
- type.style.opacity=word;type.style.transform='scale('+(2.1-1.1*word)+')';
+ if(word<1)render(display,.08+.22*t,.31+Math.PI*2*ramp(t,0,handheld?.72:.83),.08,1-.21*word);
+ type.style.opacity=word;
+ type.style.transform=handheld?(showWord?'translate3d(0,0,0) scale(1)':'translate3d(0,4%,0) scale(.88)'):'scale('+(2.1-1.1*word)+')';
  visibility(lab,1-word);
  }
  if(y>metrics.check[0]-2*h&&!texture.classList.contains('loaded'))texture.classList.add('loaded');
@@ -211,8 +231,42 @@ function frame(time){
  scale.style.setProperty('--paper',light);scale.style.color=light>.48?'#1b1613':'#ffedd7';
  }
 }
+// No celular o navegador controla o gesto lateral, o encaixe e a inércia.
+// O progresso da página nunca muda o projeto selecionado.
+function selectCard(i){
+ idx=i;
+ if(active===i)return;
+ active=i;
+ cards.forEach((card,j)=>{
+  card.tabIndex=j===i?0:-1;
+  dots.children[j].setAttribute('aria-pressed',String(j===i));
+ });
+ $('#prev').disabled=i===0;$('#next').disabled=i===lastProject;
+}
+function railStep(){return (rail.scrollWidth-rail.clientWidth)/lastProject}
+function syncRail(){
+ if(!swipeLayout.matches)return;
+ const step=railStep();
+ if(step)selectCard(limit(Math.round(rail.scrollLeft/step),0,lastProject));
+}
+rail.addEventListener('scroll',syncRail,{passive:true});
+rail.addEventListener('scrollend',syncRail);
+rail.addEventListener('keydown',e=>{
+ if(!swipeLayout.matches||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ const n=e.key==='Home'?0:e.key==='End'?lastProject:limit(idx+(e.key==='ArrowRight'?1:-1),0,lastProject);
+ go(n);cards[n].focus({preventScroll:true});
+});
+swipeLayout.addEventListener('change',()=>{
+ setupGallery();measure();
+ if(swipeLayout.matches)rail.scrollLeft=idx*railStep();
+});
 function go(i){
  const dest=limit(i,0,lastProject);
+ if(swipeLayout.matches){
+  rail.scrollTo({left:dest*railStep(),behavior:reduce.matches?'instant':'smooth'});
+  return;
+ }
  if(!reduce.matches)glide(metrics.galeria[0]+metrics.galeria[1]*(galleryStart+gallerySpan*dest/lastProject),'project');
  else idx=dest;
  schedule()
@@ -225,7 +279,7 @@ phoneButton.onclick=()=>{phoneMode=true;refreshMotion()};
 desktopButton.onclick=()=>{phoneMode=false;refreshMotion()};
 let swiped=false;
 covers.onpointerdown=e=>{
- if(!e.isPrimary||e.button!==0)return;
+ if(swipeLayout.matches||!e.isPrimary||e.button!==0)return;
  start=e.clientX;swiped=false;
  (e.target.closest('.site')||covers).setPointerCapture(e.pointerId);
 };
@@ -237,6 +291,7 @@ covers.onpointerup=e=>{
 };
 covers.onpointercancel=()=>{start=null;swiped=false};
 cards.forEach((card,i)=>card.onclick=e=>{
+ if(swipeLayout.matches&&i!==idx){go(i);return}
  if(e.detail&&swiped){swiped=false;return}
  show(i);
 });
@@ -334,4 +389,4 @@ if(Date.now()>=Date.UTC(2026,11,26,3)){
  $('.testTitle small').textContent='Especial de Natal';$('.testTitle h2').textContent='Até a próxima.';$('.testTitle h2').style.fontSize='12vw';
  $('.testTitle p').textContent='A edição de Natal terminou.';$('.aoVivo p').textContent='Siga o canal do WhatsApp para saber quando será a próxima aula ao vivo.';
 }
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',measure);addEventListener('modelready',schedule);addEventListener('load',measure);reduce.addEventListener('change',()=>{idx=0;active=-1;measure()});new ResizeObserver(measure).observe(document.querySelector('main'));measure();
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',measure);addEventListener('modelready',schedule);addEventListener('load',measure);reduce.addEventListener('change',()=>{if(!swipeLayout.matches)idx=0;active=-1;measure()});new ResizeObserver(measure).observe(document.querySelector('main'));measure();
