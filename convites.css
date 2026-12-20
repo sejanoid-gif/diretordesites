@@ -175,7 +175,7 @@ header.compact.light .atalho{text-shadow:none}
 @media(prefers-reduced-motion:reduce){
 }
 @media(min-aspect-ratio:6/5) and (max-height:520px){.ribbon{height:118px;font-size:10px;width:31px}.question{width:28.5%;font-size:15px}.question .principal{font-size:11px;min-height:37px;padding:.75em;gap:5px}.question small{font-size:10px}.product{width:min(39vw,71svh)}}
-.texture.loaded{--wood:url(assets/pasta.webp)} .gift img:not([src]){visibility:hidden}.ginfo p{text-wrap:pretty}
+.texture.loaded{--wood:url(assets/pasta.webp?v=3)} .gift img:not([src]){visibility:hidden}.ginfo p{text-wrap:pretty}
 @media(max-width:599px) and (max-aspect-ratio:1){.gtitle h2{font-size:min(8vw,4.45svh)}.gallery .site{top:45.5%}}
 
 /* Campanha curta */
@@ -238,7 +238,7 @@ header.compact.light .atalho{text-shadow:none}
 @media(max-width:359px){header.compact .atalho{left:48%}header.compact #menu{padding-inline:10px}} .aoVivo h2{text-wrap:balance}
 
 .diagram{transform:translate(-50%,-50%)}
-.scale .texture.loaded{background-image:linear-gradient(#18090099,#14080488),url(assets/pasta.webp);z-index:0;filter:brightness(.72);background-size:cover,180% auto}
+.scale .texture.loaded{background-image:linear-gradient(#18090099,#14080488),url(assets/pasta.webp?v=3);z-index:0;filter:brightness(.72);background-size:cover,180% auto}
 .scale .material,.testTitle{z-index:1}
 .testTitle h2{font-size:min(19vw,26svh);margin:.045em 0}
 .testTitle p{margin-top:.45em}
@@ -353,3 +353,19 @@ video.loop{pointer-events:none;transition:opacity .16s linear}
 @media(min-width:901px) and (pointer:fine){
  .product{filter:drop-shadow(-.62vw 1.1vw .85vw #100500b5)}
 }
+
+.product img:not([src]){visibility:hidden}
+.product #model+img{width:135%;height:135%;inset:-17.5%}
+button.site{display:block;cursor:pointer;touch-action:pan-y pinch-zoom}
+.site img,.site .play{pointer-events:none}
+.site:focus-visible{outline:3px solid #ffedd7;outline-offset:4px}
+.site .play{
+ position:absolute;inset:0;margin:auto;display:grid;place-items:center;
+ width:clamp(54px,7.5svh,78px);aspect-ratio:1;height:auto;border-radius:50%;
+ color:#fff2df;background:#211308de;border:1.5px solid #ffefd8dc;
+ box-shadow:0 5px 20px #12080061,inset 0 0 0 4px #ffedd713;
+ transition:transform .18s,background-color .18s,color .18s;
+}
+.site .play svg{width:45%;height:45%;margin-left:4%}
+.site:is(:hover,:focus-visible) .play{transform:scale(1.08);color:#241409;background:#ff853c}
+#show .showcase video.loop{opacity:1;pointer-events:auto;object-fit:contain;background:#0f0c09}
