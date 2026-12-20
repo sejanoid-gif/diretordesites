@@ -235,7 +235,17 @@ header.compact.light .atalho{text-shadow:none}
  .aoVivo{grid-template-columns:1fr 1fr}.aoVivo p{font-size:16px}
  #aula{padding-block:13vh}
 }
-@media(max-width:359px){header.compact .atalho{left:48%}header.compact #menu{padding-inline:10px}} .aoVivo h2{text-wrap:balance}
+/* Em telas estreitas, o atalho ocupa o espaço entre a marca e o menu. */
+@media(max-width:440px){
+ header.compact{gap:8px;padding-inline:clamp(10px,calc(10vw - 22px),5vw)}
+ header.compact .atalho{position:static;transform:none}
+ header.compact>*{flex-shrink:0}
+}
+@media(max-width:400px){
+ header.compact #menu{padding-inline:10px}
+ header.compact .atalho{padding-inline:8px;gap:5px}
+}
+.aoVivo h2{text-wrap:balance}
 
 .diagram{transform:translate(-50%,-50%)}
 .scale .texture.loaded{background-image:linear-gradient(#18090099,#14080488),url(assets/pasta.webp?v=6);z-index:0;filter:brightness(.72);background-size:cover,180% auto}
@@ -399,7 +409,7 @@ button.site{display:block;cursor:pointer;touch-action:pan-y pinch-zoom}
 #galeria #expand{position:static;display:flex;width:auto;gap:1em;align-items:center;
  padding:0 1.5em;border:0;border-radius:32px;font-size:clamp(15px,1.2vw,21px);
  letter-spacing:-.018em;font-weight:650;background:var(--cream);color:var(--dark)}
-#galeria #expand:hover,.portfolioNav button:enabled:hover{background:var(--orange);color:var(--dark)}
+#galeria #expand:hover,.portfolioNav > button:enabled:hover{background:var(--orange);color:var(--dark)}
 @media(max-aspect-ratio:6/5),(max-width:760px){
  #galeria .gallery{--head:max(66px,10svh);--actions:max(76px,12svh)}
  #galeria .portfolioTitle{font-size:min(8.6vw,5.15svh);width:92vw}
@@ -489,6 +499,7 @@ html.hasGutter{scrollbar-gutter:stable}
  content:"";width:7px;height:7px;border-radius:10px;background:#ffedd773;
  transition:width .22s,background-color .22s
 }
+.horizontal .projectDots button:hover:after{background:var(--cream)}
 .horizontal .projectDots button[aria-pressed="true"]:after{width:19px;background:var(--orange)}
 @media(max-height:540px) and (min-aspect-ratio:6/5){
  #galeria .horizontal{--actions:55px}
