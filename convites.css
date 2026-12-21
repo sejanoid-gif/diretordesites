@@ -467,10 +467,38 @@ html.hasGutter{scrollbar-gutter:stable}
 }
 
 
+.home .star{width:1em;height:1em}
 .rail{display:contents}
 .projectDots{display:none}
 #galeria.swipe{height:var(--h)}
 #galeria.swipe #projetos{top:0}
+/* A entrada ocupa a última tela da abertura. O sticky segura o título
+   até a âncora Projetos, sem compensar o deslocamento no JavaScript. */
+@media(prefers-reduced-motion:no-preference){
+ #galeria.swipe{margin-top:calc(-2 * var(--h));height:calc(2 * var(--h))}
+ #galeria.swipe #projetos{top:var(--h)}
+ .scrollNativo #galeria.swipe{view-timeline-name:--projetos}
+ .scrollNativo #galeria.swipe :is(#covers,.portfolioNav){
+  animation:subirCapas auto cubic-bezier(.333333,0,.666667,1) both;
+  animation-timeline:--projetos;
+  animation-range:exit-crossing calc(.16 * var(--h)) exit-crossing calc(.96 * var(--h));
+ }
+ .scrollNativo #galeria.swipe ~ #check{view-timeline-name:--horario}
+ .scrollNativo #galeria.swipe ~ #check .testTitle{
+  animation:saidaHorario auto linear forwards, ajusteHorario auto linear both;
+  animation-timeline:--horario;
+  animation-range-start:exit-crossing calc(100% - var(--h));
+  /* O ajuste de 14% alcança o limite de 32px após 32 / .14 pixels. */
+  animation-range-end:exit-crossing 100%,exit-crossing calc(100% - var(--h) + 228.571px);
+ }
+}
+@keyframes subirCapas{from{transform:translateY(var(--h))}to{transform:translateY(0)}}
+@keyframes saidaHorario{
+ from{transform:translateY(0) scale(1)}
+ 50%{transform:translateY(25%) scale(.78)}
+ to{transform:translateY(50%) scale(.78)}
+}
+@keyframes ajusteHorario{from{translate:0 0}to{translate:0 32px}}
 #galeria .horizontal{--actions:clamp(86px,12svh,124px)}
 #galeria .horizontal #covers{touch-action:auto}
 #galeria .horizontal .rail{

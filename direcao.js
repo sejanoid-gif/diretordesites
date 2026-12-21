@@ -12,6 +12,8 @@ let navIndex=-1,lastAngle=.31,active=-1,idx=0,yaw=0,tilt=0,pointer=0,drag=null,s
 const still=$('.product img'),model=$('#model'),covers=$('#covers'),stage=$('.gallery'),aurora=$('.aurora'),nav=all('header nav a'),display=$('.diagram');
 const rail=$('.rail'),dots=$('.projectDots');
 const swipeLayout=matchMedia('(any-pointer:coarse),(max-width:760px),(max-aspect-ratio:6/5)');
+const scrollTimeline=CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: exit-crossing 0% exit-crossing 100%');
+document.documentElement.classList.toggle('scrollNativo',scrollTimeline);
 function setupGallery(){
  stage.classList.toggle('horizontal',swipeLayout.matches);
  $('#galeria').classList.toggle('swipe',swipeLayout.matches);
@@ -107,6 +109,7 @@ function measure(){
  const height=opening.offsetHeight;
  metrics={height,max:Math.max(0,document.documentElement.scrollHeight-innerHeight),narrow:innerWidth/innerHeight<1.2};for(let name of ['inicio','galeria','metodo','check','aula']){
  let el=$('#'+name);metrics[name]=[el.offsetTop,el.offsetHeight-height]}
+ if(swipeLayout.matches)metrics.galeria=[$('#galeria').offsetTop+$('#projetos').offsetTop,0];
  schedule()
 }
 function schedule(){if(!req)req=requestAnimationFrame(frame)}
@@ -149,6 +152,7 @@ function frame(time){
  const pct=k=>limit((y-metrics[k][0])/Math.max(1,metrics[k][1]));
  const near=k=>y>metrics[k][0]-h*1.25&&y<metrics[k][0]+metrics[k][1]+h*1.2;
  let p=pct('inicio'),mobile=portrait.matches,reduced=reduce.matches;
+ const nativeScroll=swipeLayout.matches&&scrollTimeline&&!reduced;
  let progress=reduced?[0,.26,.72][Math.round(p*2)]:p;
  const fade=ramp(progress,0,.15),turn=ramp(progress,.045,.61),present=ramp(progress,.46,.71);
  const enter=reduced?1:limit(1+(actual-metrics.galeria[0])/h),out=reduced?0:ramp(enter,.015,.46);
@@ -181,11 +185,11 @@ function frame(time){
  }
  if(y>metrics.galeria[0]-h*2)warmGallery();
  if(actual<metrics.galeria[0]-h*1.05){if(!stage.inert||stage.style.opacity!=='0'){stage.inert=true;stage.style.opacity=0;stage.style.transform='none'}}else if(near('galeria')){
- stage.style.transform=enter===1?'none':'translate3d(0,'+(-100*(1-enter))+'%,0)';
+ stage.style.transform=swipeLayout.matches||enter===1?'none':'translate3d(0,'+(-100*(1-enter))+'%,0)';
  stage.style.opacity=enter>0?1:0;
  stage.style.setProperty('--labels',ramp(enter,.53,.94));
  stage.style.setProperty('--veil',ramp(enter,.48,.98));
- const rise=(1-ramp(enter,.16,.96))*h;
+ const rise=nativeScroll?0:(1-ramp(enter,.16,.96))*h;
  covers.style.transform=rise?'translate3d(0,'+rise+'px,0)':'none';
  projectNav.style.transform=covers.style.transform;
  if(stage.inert!==(enter<.58))stage.inert=enter<.58;
@@ -225,7 +229,7 @@ function frame(time){
  let k=reduced?1:pct('check'),light=ramp(k,.72,.9),end=ramp(k,.36,.64);
  texture.style.opacity=.85*(1-end);texture.style.transform='scale('+(1+.8*k)+')';
  material.style.opacity=1-end;
- const over=Math.max(0,actual-metrics.check[0]-metrics.check[1]);
+ const over=nativeScroll?0:Math.max(0,actual-metrics.check[0]-metrics.check[1]);
  const move=over*.5+Math.min(over*.14,32);
  title.style.opacity=end;title.style.transform='translateY('+move+'px) scale('+((1.28-.28*end)*(1-.22*limit(over/h*2)))+')';
  scale.style.setProperty('--paper',light);scale.style.color=light>.48?'#1b1613':'#ffedd7';
